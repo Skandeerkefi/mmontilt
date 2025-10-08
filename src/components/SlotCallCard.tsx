@@ -23,11 +23,11 @@ interface SlotCallProps {
 }
 
 const COLORS = {
-	primary: "#d7590b",
-	accent: "#fcc63f",
-	dark: "#6f3504",
-	light: "#fbde96",
-	bg: "#010001",
+	background: "#000101",
+	primary: "#087ee9", // main blue
+	accent: "#f9b91f", // gold
+	alert: "#ff2b10", // red
+	light: "#fefde0", // light text
 };
 
 export function SlotCallCard({
@@ -108,7 +108,7 @@ export function SlotCallCard({
 							<button
 								onClick={() => onReject?.(id)}
 								className='flex items-center justify-center flex-1 gap-1 px-3 py-1 text-sm rounded'
-								style={{ backgroundColor: COLORS.dark, color: COLORS.light }}
+								style={{ backgroundColor: COLORS.alert, color: COLORS.light }}
 							>
 								<X className='w-4 h-4' /> Reject
 							</button>
@@ -137,7 +137,7 @@ export function SlotCallCard({
 							}
 						}}
 						className='w-full py-1 mt-2 rounded'
-						style={{ backgroundColor: COLORS.dark, color: COLORS.light }}
+						style={{ backgroundColor: COLORS.alert, color: COLORS.light }}
 					>
 						Delete
 					</button>

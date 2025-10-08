@@ -23,17 +23,30 @@ interface LeaderboardTableProps {
 	data: LeaderboardPlayer[] | undefined;
 }
 
-// Updated prizes: weekly only has 1st place with "W. W. W."
+// Updated prizes
 const PRIZES: Record<LeaderboardPeriod, Record<number, string | number>> = {
-	monthly: { 1: 300, 2: 120, 3: 60,4:25,5:10,6:5,7:5,8:5,9:5,10:5 },
+	monthly: {
+		1: 300,
+		2: 120,
+		3: 60,
+		4: 25,
+		5: 10,
+		6: 5,
+		7: 5,
+		8: 5,
+		9: 5,
+		10: 5,
+	},
 	weekly: { 1: "W. W. W." },
 };
 
+// New Color Palette
 const COLORS = {
-	primary: "#d7590b",
-	accent: "#fcc63f",
-	dark: "#6f3504",
-	light: "#fbde96",
+	background: "#000101",
+	primary: "#087ee9", // main accent (blue)
+	accent: "#f9b91f", // gold
+	alert: "#ff2b10", // red highlight
+	light: "#fefde0", // soft light for text
 };
 
 export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
@@ -50,16 +63,16 @@ export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
 			className='overflow-x-auto border-4 shadow-lg rounded-2xl'
 			style={{
 				borderColor: COLORS.primary,
-				boxShadow: `0 0 12px ${COLORS.primary}`,
-				backgroundColor: COLORS.dark,
+				boxShadow: `0 0 18px ${COLORS.primary}80`,
+				backgroundColor: COLORS.background,
 			}}
 		>
-			<div className='bg-black/50 backdrop-blur-sm'>
+			<div className='bg-[#000101]/70 backdrop-blur-sm'>
 				<Table className='min-w-full'>
 					<TableHeader>
 						<TableRow
 							className='border-b'
-							style={{ borderColor: `${COLORS.accent}33` }}
+							style={{ borderColor: `${COLORS.primary}66` }}
 						>
 							<TableHead
 								className='w-16 py-3 pl-6 font-semibold tracking-wide text-left'
@@ -75,7 +88,7 @@ export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
 							</TableHead>
 							<TableHead
 								className='py-3 pr-6 font-semibold tracking-wide text-right'
-								style={{ color: COLORS.accent }}
+								style={{ color: COLORS.primary }}
 							>
 								Wager
 							</TableHead>
@@ -87,6 +100,7 @@ export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
 							</TableHead>
 						</TableRow>
 					</TableHeader>
+
 					<TableBody>
 						{(period === "monthly" ? data.slice(0, 10) : data).map((player) => {
 							const prize = PRIZES[period]?.[player.rank] ?? null;
@@ -95,9 +109,9 @@ export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
 							return (
 								<TableRow
 									key={player.username}
-									className={`border-b cursor-default`}
+									className='border-b cursor-default transition-colors duration-200 hover:bg-[#087ee910]'
 									style={{
-										borderColor: `${COLORS.accent}33`,
+										borderColor: `${COLORS.primary}33`,
 										backgroundColor: player.isFeatured
 											? `${COLORS.primary}22`
 											: undefined,
@@ -111,10 +125,10 @@ export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
 											<Crown
 												className={`inline-block h-5 w-5 ${
 													player.rank === 1
-														? "text-[#fcc63f]"
+														? "text-[#f9b91f]"
 														: player.rank === 2
-														? "text-[#d7590b]"
-														: "text-[#6f3504]"
+														? "text-[#087ee9]"
+														: "text-[#ff2b10]"
 												}`}
 												aria-label={`Rank ${player.rank}`}
 											/>
@@ -144,7 +158,7 @@ export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
 
 									<TableCell
 										className='py-3 pr-6 font-mono font-semibold text-right whitespace-nowrap'
-										style={{ color: COLORS.accent }}
+										style={{ color: COLORS.primary }}
 									>
 										${player.wager.toFixed(2)}
 									</TableCell>

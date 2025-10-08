@@ -26,13 +26,22 @@ export function GraphicalBackground() {
 			alpha: number;
 		}
 
+		// === New color scheme ===
+		const palette = {
+			primary: "#ff2b10", // red-orange energy
+			accent: "#f9b91f", // gold
+			light: "#fefde0", // soft background glow
+			link: "#087ee9", // blue sparkle
+			dark: "#000101", // deep black
+		};
+
 		const particles: Particle[] = [];
-		const particleCount = 50; // increased particle count
+		const particleCount = 70;
 		const colors = [
-			"rgba(252, 198, 63,", // cheese yellow
-			"rgba(215, 89, 11,", // cheddar orange
-			"rgba(251, 222, 150,", // light cheese
-			"rgba(111, 53, 4,", // crust brown
+			`rgba(255, 43, 16,`, // red
+			`rgba(249, 185, 31,`, // gold
+			`rgba(8, 126, 233,`, // blue
+			`rgba(254, 253, 224,`, // soft white
 		];
 
 		for (let i = 0; i < particleCount; i++) {
@@ -40,15 +49,15 @@ export function GraphicalBackground() {
 			particles.push({
 				x: Math.random() * canvas.width,
 				y: Math.random() * canvas.height,
-				size: Math.random() * 2 + 1,
-				speedX: (Math.random() - 0.5) * 0.3,
-				speedY: (Math.random() - 0.5) * 0.3,
+				size: Math.random() * 2.5 + 1,
+				speedX: (Math.random() - 0.5) * 0.4,
+				speedY: (Math.random() - 0.5) * 0.4,
 				color,
 				alpha: Math.random() * 0.3 + 0.1,
 			});
 		}
 
-		interface FloatingItem {
+		interface FloatingBlob {
 			x: number;
 			y: number;
 			size: number;
@@ -58,58 +67,35 @@ export function GraphicalBackground() {
 			rotationSpeed: number;
 			layer: number;
 			opacity: number;
-			image: HTMLImageElement;
+			color: string;
 		}
 
-		const cheeseSources = [
-			"https://i.ibb.co/TBzNFcMz/Capture-d-cran-2025-08-17-030301-removebg-preview.png",
-			"https://i.ibb.co/KjZCtD6t/Capture-d-cran-2025-08-17-030335-removebg-preview.png",
-		];
-		const cheeseImages: HTMLImageElement[] = cheeseSources.map((src) => {
-			const img = new Image();
-			img.src = src;
-			return img;
-		});
+		const blobs: FloatingBlob[] = [];
+		const blobCount = 25;
 
-		const cheeses: FloatingItem[] = [];
-		const cheeseCount = 40; // more cheese
+		for (let i = 0; i < blobCount; i++) {
+			const layer = Math.floor(Math.random() * 3);
+			const baseSize = [60, 100, 160][layer];
+			const colorChoices = [
+				palette.primary,
+				palette.accent,
+				palette.link,
+				palette.light,
+			];
+			const color =
+				colorChoices[Math.floor(Math.random() * colorChoices.length)];
 
-		// Helper to check if a new cheese overlaps existing ones
-		const isFarEnough = (x: number, y: number, size: number) => {
-			return !cheeses.some(
-				(c) => Math.hypot(c.x - x, c.y - y) < (c.size + size) * 0.8 // minimum distance
-			);
-		};
-
-		for (let i = 0; i < cheeseCount; i++) {
-			const layer = Math.floor(Math.random() * 3); // 0 = far, 2 = close
-			const baseSize = [40, 70, 110][layer];
-			const cheeseImg =
-				cheeseImages[Math.floor(Math.random() * cheeseImages.length)];
-
-			let x = Math.random() * canvas.width;
-			let y = Math.random() * canvas.height;
-			let size = baseSize + Math.random() * 30;
-
-			let tries = 0;
-			while (!isFarEnough(x, y, size) && tries < 50) {
-				// prevent overlapping
-				x = Math.random() * canvas.width;
-				y = Math.random() * canvas.height;
-				tries++;
-			}
-
-			cheeses.push({
-				x,
-				y,
-				size,
-				speedX: (Math.random() - 0.5) * (0.1 + layer * 0.05),
-				speedY: (Math.random() - 0.5) * (0.1 + layer * 0.05),
+			blobs.push({
+				x: Math.random() * canvas.width,
+				y: Math.random() * canvas.height,
+				size: baseSize + Math.random() * 50,
+				speedX: (Math.random() - 0.5) * (0.2 + layer * 0.05),
+				speedY: (Math.random() - 0.5) * (0.2 + layer * 0.05),
 				rotation: Math.random() * Math.PI * 2,
-				rotationSpeed: (Math.random() - 0.5) * 0.002,
+				rotationSpeed: (Math.random() - 0.5) * 0.001,
 				layer,
-				opacity: 0.4 + layer * 0.3,
-				image: cheeseImg,
+				opacity: 0.25 + layer * 0.2,
+				color,
 			});
 		}
 
@@ -119,9 +105,11 @@ export function GraphicalBackground() {
 		const render = () => {
 			time += 0.01;
 
-			ctx.fillStyle = "rgba(251, 222, 150, 0.2)";
+			// Background fade
+			ctx.fillStyle = "rgba(0, 1, 1, 0.3)";
 			ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+			// Glowing particles
 			particles.forEach((p) => {
 				p.x += p.speedX;
 				p.y += p.speedY;
@@ -131,55 +119,63 @@ export function GraphicalBackground() {
 				if (p.y > canvas.height) p.y = 0;
 				if (p.y < 0) p.y = canvas.height;
 
+				const gradient = ctx.createRadialGradient(
+					p.x,
+					p.y,
+					0,
+					p.x,
+					p.y,
+					p.size * 4
+				);
+				gradient.addColorStop(0, `${p.color}${p.alpha + 0.2})`);
+				gradient.addColorStop(1, `${p.color}0)`);
+
 				ctx.beginPath();
+				ctx.fillStyle = gradient;
 				ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-				ctx.fillStyle = `${p.color}${p.alpha})`;
 				ctx.fill();
 			});
 
-			cheeses.forEach((cheese, idx) => {
-				const layerSpeed = 0.3 + cheese.layer * 0.2;
+			// Floating glowing blobs
+			blobs.forEach((b, idx) => {
+				const layerSpeed = 0.5 + b.layer * 0.2;
+				b.x += b.speedX * layerSpeed + Math.sin(time + idx) * 0.4;
+				b.y += b.speedY * layerSpeed + Math.cos(time + idx) * 0.4;
+				b.rotation += b.rotationSpeed;
 
-				cheese.x += cheese.speedX * layerSpeed + Math.sin(time + idx) * 0.5;
-				cheese.y += cheese.speedY * layerSpeed + Math.cos(time + idx) * 0.5;
-				cheese.rotation += cheese.rotationSpeed + Math.sin(time + idx) * 0.005;
-
-				const scale = 0.9 + Math.sin(time + idx) * 0.1;
-
-				if (cheese.x > canvas.width) cheese.x = -cheese.size;
-				if (cheese.x < -cheese.size) cheese.x = canvas.width;
-				if (cheese.y > canvas.height) cheese.y = -cheese.size;
-				if (cheese.y < -cheese.size) cheese.y = canvas.height;
+				if (b.x > canvas.width) b.x = -b.size;
+				if (b.x < -b.size) b.x = canvas.width;
+				if (b.y > canvas.height) b.y = -b.size;
+				if (b.y < -b.size) b.y = canvas.height;
 
 				ctx.save();
-				ctx.globalAlpha = cheese.opacity;
-				ctx.shadowColor = "rgba(111,53,4,0.5)";
-				ctx.shadowBlur = 15;
+				ctx.translate(b.x, b.y);
+				ctx.rotate(b.rotation);
 
-				ctx.translate(cheese.x + cheese.size / 2, cheese.y + cheese.size / 2);
-				ctx.rotate(cheese.rotation);
-				ctx.scale(scale, scale);
-				ctx.drawImage(
-					cheese.image,
-					-cheese.size / 2,
-					-cheese.size / 2,
-					cheese.size,
-					cheese.size
+				const gradient = ctx.createRadialGradient(
+					0,
+					0,
+					b.size * 0.1,
+					0,
+					0,
+					b.size
 				);
+				gradient.addColorStop(0, `${b.color}55`);
+				gradient.addColorStop(1, `${b.color}00`);
+
+				ctx.globalAlpha = b.opacity;
+				ctx.fillStyle = gradient;
+				ctx.beginPath();
+				ctx.arc(0, 0, b.size, 0, Math.PI * 2);
+				ctx.fill();
+
 				ctx.restore();
 			});
 
 			animationFrameId = requestAnimationFrame(render);
 		};
 
-		Promise.all(
-			cheeseImages.map(
-				(img) =>
-					new Promise((resolve) => {
-						img.onload = resolve;
-					})
-			)
-		).then(() => render());
+		render();
 
 		return () => {
 			window.removeEventListener("resize", resizeCanvas);

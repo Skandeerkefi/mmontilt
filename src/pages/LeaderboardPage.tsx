@@ -7,7 +7,15 @@ import {
 	LeaderboardPlayer,
 	LeaderboardPeriod,
 } from "@/store/useLeaderboardStore";
-import { Crown, Info, Loader2, Trophy, Award, Medal, Sparkles } from "lucide-react";
+import {
+	Crown,
+	Info,
+	Loader2,
+	Trophy,
+	Award,
+	Medal,
+	Sparkles,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
 	Tooltip,
@@ -18,99 +26,73 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import GraphicalBackground from "@/components/GraphicalBackground";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-// 🟠 replace with your actual auth hook/store
-import { useAuthStore } from "@/store/useAuthStore"; 
+import { useAuthStore } from "@/store/useAuthStore";
 
 const COLORS = {
-	primary: "#d7590b",
-	accent: "#fcc63f",
-	dark: "#6f3504",
-	light: "#fbde96",
+	background: "#000101",
+	primary: "#087ee9", // main blue
+	accent: "#f9b91f", // gold
+	alert: "#ff2b10", // red
+	light: "#fefde0", // light text
 };
 
 function LeaderboardPage() {
 	const { leaderboard, period, setPeriod, fetchLeaderboard, isLoading, error } =
 		useLeaderboardStore();
-	const { user } = useAuthStore(); // 🟠 current logged-in user
+	const { user } = useAuthStore();
 
-	// ⏳ time left countdown
 	const [timeLeft, setTimeLeft] = useState<string>("");
-
-	// 🎲 picked winner (admin only)
-	const [pickedWinner, setPickedWinner] = useState<LeaderboardPlayer | null>(null);
-
-	useEffect(() => {
-		fetchLeaderboard();
-	}, [period, fetchLeaderboard]);
-
-	// compute current date range depending on period
+	const [pickedWinner, setPickedWinner] = useState<LeaderboardPlayer | null>(
+		null
+	);
 	const [dateRange, setDateRange] = useState<{ start: string; end: string }>({
 		start: "",
 		end: "",
 	});
 
 	useEffect(() => {
-		const fetchRange = () => {
-			const now = new Date();
+		fetchLeaderboard();
+	}, [period, fetchLeaderboard]);
 
-			if (period === "monthly") {
-				const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-				startDate.setHours(0, 0, 0, 0);
+	useEffect(() => {
+		const now = new Date();
 
-				const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-				endDate.setHours(23, 59, 59, 999);
-
-				setDateRange({
-					start: startDate.toISOString().split("T")[0],
-					end: endDate.toISOString().split("T")[0],
-				});
-			} else if (period === "weekly") {
-				const baseStart = new Date("2025-08-17T00:00:00Z");
-				const baseEnd = new Date("2025-08-24T23:59:59Z");
-
-				while (now > baseEnd) {
-					baseStart.setDate(baseStart.getDate() + 7);
-					baseEnd.setDate(baseEnd.getDate() + 7);
-				}
-
-				setDateRange({
-					start: baseStart.toISOString().split("T")[0],
-					end: baseEnd.toISOString().split("T")[0],
-				});
+		if (period === "monthly") {
+			const start = new Date(now.getFullYear(), now.getMonth(), 1);
+			const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+			setDateRange({
+				start: start.toISOString().split("T")[0],
+				end: end.toISOString().split("T")[0],
+			});
+		} else {
+			const baseStart = new Date("2025-08-17T00:00:00Z");
+			const baseEnd = new Date("2025-08-24T23:59:59Z");
+			while (now > baseEnd) {
+				baseStart.setDate(baseStart.getDate() + 7);
+				baseEnd.setDate(baseEnd.getDate() + 7);
 			}
-		};
-
-		fetchRange();
+			setDateRange({
+				start: baseStart.toISOString().split("T")[0],
+				end: baseEnd.toISOString().split("T")[0],
+			});
+		}
 	}, [period]);
 
-	// countdown ticker
 	useEffect(() => {
 		if (!dateRange.end) return;
-
 		const interval = setInterval(() => {
-			const endDate = new Date(dateRange.end + "T23:59:59");
-			const now = new Date();
-			const diff = endDate.getTime() - now.getTime();
-
-			if (diff <= 0) {
-				setTimeLeft("Leaderboard period has ended.");
-				clearInterval(interval);
-				return;
-			}
-
-			const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-			const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-			const minutes = Math.floor((diff / (1000 * 60)) % 60);
-			const seconds = Math.floor((diff / 1000) % 60);
-
-			setTimeLeft(`${days}d ${hours}h ${minutes}m ${seconds}s remaining`);
+			const end = new Date(dateRange.end + "T23:59:59");
+			const diff = end.getTime() - Date.now();
+			if (diff <= 0) return setTimeLeft("Leaderboard period has ended.");
+			const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+			const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+			const m = Math.floor((diff / (1000 * 60)) % 60);
+			const s = Math.floor((diff / 1000) % 60);
+			setTimeLeft(`${d}d ${h}h ${m}m ${s}s remaining`);
 		}, 1000);
-
 		return () => clearInterval(interval);
 	}, [dateRange]);
 
-	// 🎲 Pick random winner from weekly leaderboard
 	const handlePickWinner = () => {
 		if (leaderboard.length === 0) return;
 		const randomIndex = Math.floor(Math.random() * leaderboard.length);
@@ -118,7 +100,10 @@ function LeaderboardPage() {
 	};
 
 	return (
-		<div className='relative flex flex-col min-h-screen text-white'>
+		<div
+			className='relative flex flex-col min-h-screen'
+			style={{  color: COLORS.light }}
+		>
 			<GraphicalBackground />
 			<Navbar />
 
@@ -142,20 +127,21 @@ function LeaderboardPage() {
 									className='flex items-center gap-1 text-sm font-semibold transition-colors'
 									style={{ color: COLORS.accent }}
 								>
-									<Info className='w-5 h-5' />
-									How It Works
+									<Info className='w-5 h-5' /> How It Works
 								</button>
 							</TooltipTrigger>
 							<TooltipContent
 								className='max-w-xs p-3 text-sm border rounded-md shadow-lg'
 								style={{
-									backgroundColor: COLORS.dark,
-									borderColor: COLORS.accent,
+									backgroundColor: COLORS.background,
+									borderColor: COLORS.primary,
 									color: COLORS.light,
 								}}
 							>
 								The leaderboard ranks players based on their total wager amount
-								using the LIKETHACHEESE affiliate code on Rainbet.
+								using the{" "}
+								<span style={{ color: COLORS.accent }}>LIKETHACHEESE</span>{" "}
+								affiliate code on Rainbet.
 							</TooltipContent>
 						</Tooltip>
 					</TooltipProvider>
@@ -167,16 +153,19 @@ function LeaderboardPage() {
 					onValueChange={(val) => setPeriod(val as LeaderboardPeriod)}
 					className='mb-8'
 				>
-					<TabsList className='grid w-full grid-cols-2 bg-[#693806] p-1 rounded-2xl shadow-md'>
+					<TabsList
+						className='grid w-full grid-cols-2 p-1 shadow-md rounded-2xl'
+						style={{ backgroundColor: "#001426" }}
+					>
 						<TabsTrigger
 							value='monthly'
-							className='text-white data-[state=active]:bg-[#AF2D03] data-[state=active]:text-white rounded-xl transition-colors'
+							className='text-white data-[state=active]:bg-[#087ee9] data-[state=active]:text-white rounded-xl transition-colors'
 						>
 							Monthly
 						</TabsTrigger>
 						<TabsTrigger
 							value='weekly'
-							className='text-white data-[state=active]:bg-[#EA6D0C] data-[state=active]:text-white rounded-xl transition-colors'
+							className='text-white data-[state=active]:bg-[#f9b91f] data-[state=active]:text-black rounded-xl transition-colors'
 						>
 							Weekly
 						</TabsTrigger>
@@ -189,8 +178,8 @@ function LeaderboardPage() {
 						variant='destructive'
 						className='mb-8 shadow-md'
 						style={{
-							backgroundColor: `${COLORS.primary}40`,
-							borderColor: COLORS.primary,
+							backgroundColor: `${COLORS.alert}30`,
+							borderColor: COLORS.alert,
 							color: COLORS.light,
 						}}
 					>
@@ -204,7 +193,7 @@ function LeaderboardPage() {
 				<section className='mb-12'>
 					<h2
 						className='mb-8 text-3xl font-bold tracking-wide text-center'
-						style={{ color: COLORS.primary }}
+						style={{ color: COLORS.accent }}
 					>
 						Top Players
 					</h2>
@@ -213,28 +202,25 @@ function LeaderboardPage() {
 							<>
 								<RewardCard
 									position='2nd Place'
-									reward={period === "monthly" ? "$75" : "$100"}
+									reward={period === "monthly" ? "$120" : "$100"}
 									player={leaderboard[1]}
-									icon={<Award className='text-yellow-400 w-9 h-9' />}
-									lightBg
+									icon={<Award className='text-[#087ee9] w-9 h-9' />}
 								/>
 								<RewardCard
 									position='1st Place'
-									reward={period === "monthly" ? "$150" : "$150"}
+									reward={period === "monthly" ? "$300" : "$150"}
 									player={leaderboard[0]}
-									icon={<Trophy className='w-10 h-10 text-orange-300' />}
-									lightBg
+									icon={<Trophy className='w-10 h-10 text-[#f9b91f]' />}
 								/>
 								<RewardCard
 									position='3rd Place'
-									reward={period === "monthly" ? "$25" : "$50"}
+									reward={period === "monthly" ? "$60" : "$50"}
 									player={leaderboard[2]}
-									icon={<Medal className='w-8 h-8 text-yellow-500' />}
-									lightBg
+									icon={<Medal className='w-8 h-8 text-[#ff2b10]' />}
 								/>
 							</>
 						) : (
-							<p className='col-span-3 italic text-center'>
+							<p className='col-span-3 italic text-center text-gray-400'>
 								No leaderboard data available
 							</p>
 						)}
@@ -252,13 +238,13 @@ function LeaderboardPage() {
 						</h2>
 						<p
 							className='mt-2 text-sm select-none'
-							style={{ color: "#EA6D0C" }}
+							style={{ color: COLORS.accent }}
 						>
 							Period: {dateRange.start} → {dateRange.end}
 						</p>
 						<p
 							className='mt-1 text-sm select-none'
-							style={{ color: "#EA6D0C" }}
+							style={{ color: COLORS.primary }}
 						>
 							{timeLeft}
 						</p>
@@ -275,24 +261,37 @@ function LeaderboardPage() {
 						<LeaderboardTable period={period} data={leaderboard} />
 					)}
 
-					{/* 🎲 Admin Winner Picker */}
+					{/* Admin Winner Picker */}
 					{user?.role === "admin" &&
 						period === "weekly" &&
 						leaderboard.length > 0 && (
 							<div className='mt-8 text-center'>
 								<Button
 									onClick={handlePickWinner}
-									className='bg-[#AF2D03] hover:bg-[#6f3504] text-white font-semibold flex items-center gap-2'
+									className='flex items-center gap-2 font-semibold'
+									style={{
+										backgroundColor: COLORS.primary,
+										color: COLORS.light,
+									}}
 								>
 									<Sparkles className='w-5 h-5' /> Pick Random Winner
 								</Button>
 
 								{pickedWinner && (
-									<div className='mt-4 p-4 border rounded-xl shadow-md bg-[#693806]'>
-										<p className='text-lg font-bold text-[#EA6D0C]'>
+									<div
+										className='p-4 mt-4 border shadow-md rounded-xl'
+										style={{
+											backgroundColor: "#001426",
+											borderColor: COLORS.accent,
+										}}
+									>
+										<p
+											className='text-lg font-bold'
+											style={{ color: COLORS.accent }}
+										>
 											🎉 Winner: {pickedWinner.username}
 										</p>
-										<p className='text-sm text-gray-300'>
+										<p className='text-sm' style={{ color: COLORS.light }}>
 											Wager: ${pickedWinner.wager.toLocaleString()}
 										</p>
 									</div>
@@ -312,46 +311,33 @@ interface RewardCardProps {
 	reward: string;
 	player?: LeaderboardPlayer;
 	icon?: React.ReactNode;
-	lightBg?: boolean;
 }
 
-function RewardCard({
-	position,
-	reward,
-	player,
-	icon,
-	lightBg = false,
-}: RewardCardProps) {
+function RewardCard({ position, reward, player, icon }: RewardCardProps) {
 	return (
 		<div
-			className={`flex flex-col h-full overflow-hidden rounded-xl shadow-lg border`}
+			className='flex flex-col h-full overflow-hidden rounded-xl shadow-lg border transition-transform hover:scale-[1.02]'
 			style={{
-				borderColor: COLORS.primary,
-				background: lightBg ? `${COLORS.light}33` : undefined,
-				color: COLORS.light,
+				borderColor: "#087ee9",
+				backgroundColor: "#001426",
+				color: "#fefde0",
 			}}
 		>
-			<div
-				className={`h-2 bg-gradient-to-r`}
-				style={{
-					background: `linear-gradient(to right, ${COLORS.dark}, ${COLORS.primary})`,
-				}}
-			/>
 			<div className='flex flex-col items-center flex-grow p-6 text-center'>
 				<div className='mb-5'>{icon}</div>
 				<h3
 					className='mb-3 text-xl font-bold tracking-wide'
-					style={{ color: COLORS.primary }}
+					style={{ color: "#087ee9" }}
 				>
 					{position}
 				</h3>
 
 				{player ? (
 					<>
-						<p className='text-lg font-semibold text-black'>
+						<p className='text-lg font-semibold' style={{ color: "#f9b91f" }}>
 							{player.username}
 						</p>
-						<p className='text-lg font-medium text-black'>
+						<p className='text-lg font-medium' style={{ color: "#fefde0" }}>
 							$ {player.wager.toLocaleString()}
 						</p>
 						<a
@@ -360,7 +346,13 @@ function RewardCard({
 							rel='noreferrer'
 							className='w-full mt-6'
 						>
-							<Button className='w-full bg-[#d7590b] hover:bg-[#6f3504] text-black font-semibold'>
+							<Button
+								className='w-full font-semibold'
+								style={{
+									backgroundColor: "#087ee9",
+									color: "#fefde0",
+								}}
+							>
 								Claim Prize
 							</Button>
 						</a>

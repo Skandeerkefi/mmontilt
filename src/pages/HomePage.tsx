@@ -6,57 +6,47 @@ import { LeaderboardTable } from "@/components/LeaderboardTable";
 import { Link } from "react-router-dom";
 import { Dices, Crown, Gift, Users, ArrowRight } from "lucide-react";
 import { useLeaderboardStore } from "@/store/useLeaderboardStore";
-import { useSlotCallStore } from "@/store/useSlotCallStore";
-import { useGiveawayStore } from "@/store/useGiveawayStore";
 import GraphicalBackground from "@/components/GraphicalBackground";
 
-// Cheese Theme Colors
+// Brand Colors
 const COLORS = {
-	primary: "#d7590b", // cheddar orange
-	accent: "#fcc63f", // cheese yellow
-	dark: "#6f3504", // crust brown
-	light: "#fbde96", // light cheese
+	dark: "#000101",
+	gold: "#f9b91f",
+	red: "#ff2b10",
+	light: "#fefde0",
+	blue: "#087ee9",
 };
 
-function HomePage() {
-	const { slotCalls } = useSlotCallStore();
-	const { giveaways } = useGiveawayStore();
-	const { leaderboard, fetchLeaderboard, period } = useLeaderboardStore();
-
+const HomePage = () => {
+	const { leaderboard, fetchLeaderboard } = useLeaderboardStore();
 	const topLeaderboard = Array.isArray(leaderboard)
 		? leaderboard.slice(0, 5)
 		: [];
 
+	const [timeLeft, setTimeLeft] = useState("");
 	const now = new Date();
 	const monthEndDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
 	monthEndDate.setHours(23, 59, 59, 999);
 	const monthEndISO = monthEndDate.toISOString();
 
 	useEffect(() => {
-		if (!leaderboard || leaderboard.length === 0) {
-			fetchLeaderboard();
-		}
+		if (!leaderboard || leaderboard.length === 0) fetchLeaderboard();
 	}, [leaderboard, fetchLeaderboard]);
-
-	const [timeLeft, setTimeLeft] = useState("");
 
 	useEffect(() => {
 		const interval = setInterval(() => {
 			const now = new Date();
 			const end = new Date(monthEndISO);
 			const diff = end.getTime() - now.getTime();
-
 			if (diff <= 0) {
 				setTimeLeft("00d : 00h : 00m : 00s");
 				clearInterval(interval);
 				return;
 			}
-
 			const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 			const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
 			const minutes = Math.floor((diff / (1000 * 60)) % 60);
 			const seconds = Math.floor((diff / 1000) % 60);
-
 			setTimeLeft(
 				`${days.toString().padStart(2, "0")}d : ${hours
 					.toString()
@@ -65,367 +55,246 @@ function HomePage() {
 					.padStart(2, "0")}m : ${seconds.toString().padStart(2, "0")}s`
 			);
 		}, 1000);
-
 		return () => clearInterval(interval);
 	}, [monthEndISO]);
 
 	return (
-		<div className='relative flex flex-col min-h-screen text-dark'>
-			{/* Animated Cheese Background */}
+		<div className='relative flex flex-col min-h-screen text-white'>
 			<GraphicalBackground />
-
 			<Navbar />
 
 			<main className='relative z-10 flex-grow'>
-				{/* Hero Section */}
-				<section className='flex flex-col-reverse items-center justify-center max-w-6xl gap-16 px-6 mx-auto py-28 sm:flex-row sm:items-center'>
-					<div className='max-w-xl text-center sm:text-left'>
-						<h1
-							className='text-5xl font-extrabold leading-tight tracking-tight drop-shadow-md'
-							style={{
-								background: `linear-gradient(90deg, ${COLORS.primary}, ${COLORS.accent}, ${COLORS.primary})`,
-								WebkitBackgroundClip: "text",
-								color: "transparent",
-							}}
-						>
-							LikeThaCheese&apos;s <br /> Official Stream
+				{/* HERO SECTION */}
+				<section className='flex flex-col-reverse items-center justify-between max-w-6xl gap-12 px-6 py-20 mx-auto lg:flex-row'>
+					{/* Left: Stream Info */}
+					<div className='flex-1 max-w-xl p-10 bg-[#000101]/70 backdrop-blur-md border border-[#087ee9]/30 rounded-3xl shadow-2xl'>
+						<h1 className='text-5xl font-extrabold text-[#fefde0] leading-tight drop-shadow-lg'>
+							MMontilt&apos;s <br /> Official Stream
 						</h1>
-
-						<div
-							className='w-24 h-1 mt-6 rounded-full animate-pulse'
-							style={{ backgroundColor: COLORS.primary }}
-						/>
-
-						<p
-							className='mt-6 text-lg font-medium tracking-wide'
-							style={{ color: COLORS.dark }}
-						>
-							Watch LikeThaCheese live on Kick — thrilling gambling streams,
-							giveaways, and more.
+						<div className='w-24 h-1 mt-6 rounded-full bg-[#087ee9]' />
+						<p className='mt-6 text-lg text-[#fefde0]/80'>
+							Watch thrilling gambling streams, big wins, and giveaways with
+							MMontilt on Kick.
 						</p>
-					</div>
-
-					<div
-						className='w-full max-w-xl overflow-hidden border-4 shadow-lg aspect-video rounded-3xl'
-						style={{ borderColor: COLORS.primary }}
-					>
-						<iframe
-							src='https://player.kick.com/LikeThaCheese'
-							frameBorder='0'
-							allowFullScreen
-							title='LikeThaCheese Live Stream'
-							className='w-full h-full'
-						></iframe>
-					</div>
-				</section>
-				{/* Register + Countdown Section */}
-				<section
-					className='relative flex flex-col items-center max-w-4xl gap-8 px-6 py-10 mx-auto my-16 shadow-lg rounded-3xl'
-					style={{
-						background: `linear-gradient(135deg, ${COLORS.primary}33, ${COLORS.accent}22)`,
-						border: `3px solid ${COLORS.primary}`,
-					}}
-				>
-					{/* Title */}
-					<h2
-						className='text-3xl font-extrabold text-center'
-						style={{ color: COLORS.primary }}
-					>
-						🎁 Register on Rainbet & Win Prizes!
-					</h2>
-
-					{/* Description */}
-					<p
-						className='text-lg font-medium text-center'
-						style={{ color: COLORS.dark }}
-					>
-						Use the code{" "}
-						<span className='font-extrabold underline'>LIKETHACHEESE</span> when
-						registering to be eligible for prizes from the leaderboard.
-					</p>
-
-					{/* Countdown */}
-					<div className='flex flex-wrap justify-center gap-3'>
-						{["Days", "Hours", "Minutes", "Seconds"].map((label, idx) => {
-							const timeParts = timeLeft.split(" : ");
-							const value =
-								timeParts.length === 4 ? timeParts[idx].slice(0, -1) : "--";
-
-							return (
-								<div
-									key={label}
-									className='flex flex-col items-center justify-center rounded-full px-4 py-3 min-w-[60px] shadow-sm transition-transform hover:scale-105'
-									style={{
-										background: `linear-gradient(135deg, ${COLORS.primary}, ${COLORS.accent})`,
-										color: COLORS.light,
-									}}
-								>
-									<span className='text-2xl font-bold'>{value}</span>
-									<span className='mt-1 text-xs font-semibold'>{label}</span>
-								</div>
-							);
-						})}
-					</div>
-
-					{/* Register Button */}
-					<Button
-						size='lg'
-						className='mt-6 transition-transform shadow-lg hover:scale-105'
-						style={{ backgroundColor: COLORS.dark, color: COLORS.light }}
-						asChild
-					>
-						<a
-							href='https://rainbet.com/?r=LikeThaCheese'
-							target='_blank'
-							rel='noreferrer'
-						>
-							Register Now
-						</a>
-					</Button>
-				</section>
-				{/* Bonus Section */}
-				<section className='max-w-6xl px-6 mx-auto my-20'>
-					<div
-						className='relative p-10 text-center border-4 shadow-xl rounded-3xl'
-						style={{
-							borderColor: COLORS.primary,
-							backgroundColor: COLORS.light,
-						}}
-					>
-						{/* Ribbon */}
-						<div className='absolute top-0 left-0 px-4 py-1 text-sm font-bold text-white bg-red-600 shadow-md rounded-tr-2xl rounded-bl-2xl'>
-							Exclusive Offer
-						</div>
-
-						{/* Title */}
-						<h2
-							className='mb-4 text-4xl font-extrabold'
-							style={{ color: COLORS.primary }}
-						>
-							💰 10% Deposit Bonus
-						</h2>
-
-						{/* Subtitle */}
-						<p
-							className='mb-8 text-lg font-medium'
-							style={{ color: COLORS.dark }}
-						>
-							Deposit with code{" "}
-							<span
-								className='px-3 py-1 font-bold text-white rounded-lg'
-								style={{ backgroundColor: COLORS.primary }}
-							>
-								LIKETHACHEESE
-							</span>{" "}
-							and earn <strong>10% cashback up to $100</strong>.
-						</p>
-
-						{/* Card Content */}
-						<div
-							className='max-w-xl p-6 mx-auto mb-8 shadow-inner rounded-2xl'
-							style={{
-								background: `linear-gradient(135deg, ${COLORS.accent}40, ${COLORS.primary}25)`,
-								border: `2px dashed ${COLORS.primary}`,
-							}}
-						>
-							<p
-								className='text-base font-medium'
-								style={{ color: COLORS.dark }}
-							>
-								After depositing, click below to verify and claim your bonus
-								directly in our Discord community 🎉
-							</p>
-						</div>
-
-						{/* CTA */}
 						<Button
 							size='lg'
-							className='px-8 py-4 text-lg font-bold transition-transform shadow-lg rounded-xl hover:scale-105'
+							className='mt-6 text-lg font-semibold transition-transform hover:scale-105 hover:shadow-lg'
 							style={{
-								backgroundColor: COLORS.primary,
+								background: "linear-gradient(90deg, #087ee9, #ff2b10)",
 								color: COLORS.light,
 							}}
 							asChild
 						>
 							<a
-								href='https://discord.gg/s7hgvGGaV4' // replace with your invite
+								href='https://rainbet.com/?r=MMontilt'
 								target='_blank'
 								rel='noreferrer'
+								className='px-10 py-4 rounded-xl'
 							>
-								🎁 Claim Bonus on Discord
+								Register Now
 							</a>
 						</Button>
 					</div>
+
+					{/* Right: Stream Video */}
+					<div className='flex-1 w-full max-w-xl overflow-hidden border-4 border-[#087ee9] rounded-3xl shadow-2xl aspect-video'>
+						<iframe
+							src='https://player.kick.com/MMontilt'
+							frameBorder='0'
+							allowFullScreen
+							title='MMontilt Live Stream'
+							className='w-full h-full'
+						/>
+					</div>
 				</section>
 
-				{/* Leaderboard */}
-				<section className='container py-16'>
+				{/* COUNTDOWN SECTION REDESIGN */}
+				<section className='relative flex flex-col items-center justify-between max-w-6xl gap-8 px-6 py-12 mx-auto lg:flex-row'>
+					{/* Left Side: Info Card */}
+					<div className='lg:w-1/2 p-8 bg-[#000101]/70 backdrop-blur-lg border border-[#087ee9]/40 rounded-3xl shadow-xl flex flex-col justify-center items-start'>
+						<h2 className='text-4xl md:text-5xl font-extrabold text-[#087ee9] mb-4 drop-shadow-md'>
+							Rainbet Exclusive Offer
+						</h2>
+						<p className='text-lg md:text-xl text-[#fefde0]/80 mb-6'>
+							Join the future of decentralized betting and claim{" "}
+							<span className='font-bold text-[#ff2b10]'>
+								exclusive rewards
+							</span>
+							! <br />
+							Use referral:{" "}
+							<span className='font-bold text-[##087ee9]'>MMONTILT1</span>
+						</p>
+						<Button
+							size='lg'
+							className='text-lg font-semibold transition-transform hover:scale-105 hover:shadow-lg'
+							style={{
+								background: "linear-gradient(90deg, #f9b91f, #087ee9)",
+								color: COLORS.dark,
+							}}
+							asChild
+						>
+							<a
+								href='https://rainbet.com/?r=MMontilt'
+								target='_blank'
+								rel='noreferrer'
+								className='px-10 py-4 rounded-xl'
+							>
+								Join Now
+							</a>
+						</Button>
+					</div>
+
+					{/* Right Side: Countdown & Promo Card */}
+					<div className='flex flex-col gap-4 lg:w-1/2'>
+						{/* Countdown Rectangle */}
+						<div className='relative w-full h-48 bg-[#000101]/70 border border-[#087ee9]/50 rounded-2xl shadow-xl flex items-center justify-center'>
+							{["Days", "Hours", "Minutes", "Seconds"].map((label, idx) => {
+								const timeParts = timeLeft.split(" : ");
+								const value =
+									timeParts.length === 4 ? timeParts[idx].slice(0, -1) : "--";
+
+								return (
+									<div key={label} className='flex flex-col items-center mx-2'>
+										<div className='relative w-16 h-16 rounded-full bg-[#000101]/60 border-4 border-[#087ee9] shadow-lg flex items-center justify-center animate-pulse'>
+											<span className='text-2xl md:text-3xl font-extrabold text-[#fefde0]'>
+												{value}
+											</span>
+										</div>
+										<span className='mt-1 text-sm font-semibold text-[#fefde0]/70'>
+											{label}
+										</span>
+									</div>
+								);
+							})}
+						</div>
+
+						{/* Promo Banner */}
+						<div className='w-full h-24 bg-[#111]/80 border border-[#087ee9]/50 rounded-2xl flex items-center justify-between px-4'>
+							
+							<Button
+								size='sm'
+								style={{ backgroundColor: "#f9b91f", color: COLORS.dark }}
+								className='px-3 py-2 font-semibold rounded-lg'
+							>
+								Use Code: MMONTILT1
+							</Button>
+							<img
+								src='https://www.btcgosu.com/wp-content/uploads/2025/07/241-RAINBET.png' // replace with your image
+								alt='Promo Character'
+								className='object-cover h-16 w-22 rounded-xl'
+							/>
+						</div>
+					</div>
+				</section>
+
+				{/* LEADERBOARD SECTION */}
+				<section className='max-w-6xl px-6 py-16 mx-auto'>
 					<div className='flex items-center justify-between mb-8'>
 						<div className='flex items-center gap-2'>
-							<Crown className='w-6 h-6' style={{ color: COLORS.primary }} />
-							<h2 className='text-2xl font-bold'>Monthly Leaderboard</h2>
+							<Crown className='w-6 h-6 text-[#f9b91f]' />
+							<h2 className='text-2xl font-bold text-[#fefde0]'>
+								Monthly Leaderboard
+							</h2>
 						</div>
 						<Button
 							variant='outline'
 							size='sm'
-							className='hover:bg-[#d7590b] hover:text-white'
+							className='hover:bg-[#087ee9] hover:text-white'
 							style={{
-								borderColor: COLORS.primary,
-								color: COLORS.primary,
-								backgroundColor: COLORS.light,
+								borderColor: COLORS.blue,
+								color: COLORS.blue,
+								backgroundColor: "transparent",
 							}}
 							asChild
 						>
 							<Link to='/leaderboard' className='flex items-center gap-1'>
-								View Full Leaderboard <ArrowRight className='w-4 h-4' />
+								View All <ArrowRight className='w-4 h-4' />
 							</Link>
 						</Button>
 					</div>
 					<LeaderboardTable period='monthly' data={topLeaderboard} />
 				</section>
 
-				{/* Features */}
-				<section className='max-w-6xl px-6 py-16 mx-auto'>
-					<h2
-						className='mb-12 text-4xl font-bold text-center'
-						style={{ color: COLORS.dark }}
-					>
-						What We Offer
+				{/* FEATURES */}
+				<section className='max-w-6xl px-6 py-20 mx-auto text-center'>
+					<h2 className='mb-12 text-4xl font-bold text-[#fefde0]'>
+						Why Join MMontilt?
 					</h2>
 					<div className='grid grid-cols-1 gap-10 sm:grid-cols-3'>
 						{[
 							{
-								icon: (
-									<Dices
-										className='w-12 h-12 animate-pulse'
-										style={{ color: COLORS.primary }}
-									/>
-								),
-								title: "Exciting Gambling Streams",
+								icon: <Dices className='w-12 h-12 text-[#ff2b10]' />,
+								title: "Gambling Streams",
 								description:
-									"Watch thrilling slot sessions, casino games, and big win moments with LikeThaCheese on Rainbet.",
+									"Watch high-stakes slot plays, thrilling wins, and real-time reactions.",
 							},
 							{
-								icon: (
-									<Users
-										className='w-12 h-12 animate-pulse'
-										style={{ color: COLORS.primary }}
-									/>
-								),
-								title: "Slot Call System",
+								icon: <Users className='w-12 h-12 text-[#087ee9]' />,
+								title: "Community Engagement",
 								description:
-									"Suggest slots for LikeThaCheese to play during streams and see your suggestions come to life.",
+									"Suggest games, join the chat, and be part of the action every night.",
 							},
 							{
-								icon: (
-									<Gift
-										className='w-12 h-12 animate-pulse'
-										style={{ color: COLORS.primary }}
-									/>
-								),
-								title: "Regular Giveaways",
+								icon: <Gift className='w-12 h-12 text-[#f9b91f]' />,
+								title: "Giveaways & Rewards",
 								description:
-									"Participate in frequent giveaways for a chance to win cash, gaming gear, and more.",
+									"Win prizes, bonuses, and more through weekly leaderboard events.",
 							},
 						].map(({ icon, title, description }) => (
 							<div
 								key={title}
-								className='flex flex-col items-center rounded-3xl p-8 shadow-lg hover:scale-[1.05] transition-transform'
-								style={{
-									backgroundColor: COLORS.light,
-									border: `2px solid ${COLORS.primary}`,
-								}}
+								className='flex flex-col items-center p-8 bg-[#000101]/70 border border-[#087ee9]/30 rounded-3xl shadow-lg hover:scale-105 transition-transform'
 							>
-								<div
-									className='flex items-center justify-center w-20 h-20 mb-6 rounded-full'
-									style={{
-										backgroundColor: `${COLORS.accent}50`,
-										border: `2px solid ${COLORS.primary}`,
-									}}
-								>
-									{icon}
-								</div>
-								<h3
-									className='mb-3 text-xl font-semibold'
-									style={{ color: COLORS.primary }}
-								>
+								<div className='mb-4'>{icon}</div>
+								<h3 className='mb-3 text-xl font-semibold text-[#f9b91f]'>
 									{title}
 								</h3>
-								<p className='text-center' style={{ color: COLORS.dark }}>
-									{description}
-								</p>
+								<p className='text-[#fefde0]/80'>{description}</p>
 							</div>
 						))}
 					</div>
 				</section>
 
-				{/* Schedule */}
-				<section className='max-w-5xl px-6 py-16 mx-auto'>
-					<h2
-						className='mb-8 text-4xl font-bold text-center'
-						style={{ color: COLORS.dark }}
-					>
+				{/* SCHEDULE */}
+				<section className='max-w-5xl px-6 py-16 mx-auto text-center'>
+					<h2 className='mb-8 text-4xl font-bold text-[#087ee9]'>
 						📅 Stream Schedule
 					</h2>
-					<p
-						className='max-w-xl mx-auto mb-10 text-center'
-						style={{ color: COLORS.dark }}
-					>
-						LikeThaCheese goes live <strong>every day</strong> — join the fun
+					<p className='max-w-xl mx-auto mb-10 text-[#fefde0]/80'>
+						MMontilt goes live <strong>every day</strong> — join the fun
 						anytime!
 					</p>
-
-					<div className='flex flex-col gap-4 sm:hidden'>
-						{[
-							"Monday",
-							"Tuesday",
-							"Wednesday",
-							"Thursday",
-							"Friday",
-							"Saturday",
-							"Sunday",
-						].map((day) => (
+					<div className='flex flex-col gap-3 sm:hidden'>
+						{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
 							<div
 								key={day}
-								className='flex items-center justify-between p-4 shadow-md rounded-xl'
-								style={{
-									backgroundColor: COLORS.light,
-									border: `2px solid ${COLORS.primary}`,
-								}}
+								className='flex items-center justify-between p-4 bg-[#000101]/70 border border-[#087ee9]/30 rounded-xl'
 							>
-								<span
-									className='font-semibold'
-									style={{ color: COLORS.primary }}
-								>
-									{day}
-								</span>
-								<span style={{ color: COLORS.dark }}>7:30pm EST</span>
+								<span className='font-semibold text-[#f9b91f]'>{day}</span>
+								<span className='text-[#fefde0]/80'>7:30 PM EST</span>
 							</div>
 						))}
 					</div>
-
-					<div className='flex justify-center mt-12'>
-						<Button
-							size='lg'
-							className='transition transform shadow-lg hover:scale-105'
-							style={{ backgroundColor: COLORS.primary, color: COLORS.light }}
-							asChild
+					<Button
+						size='lg'
+						style={{ backgroundColor: COLORS.blue, color: COLORS.light }}
+						className='mt-8 transition-transform hover:scale-105'
+						asChild
+					>
+						<a
+							href='https://kick.com/MMontilt'
+							target='_blank'
+							rel='noreferrer'
 						>
-							<a
-								href='https://kick.com/LikeThaCheese'
-								target='_blank'
-								rel='noreferrer'
-							>
-								Watch Live on Kick
-							</a>
-						</Button>
-					</div>
+							Watch Live on Kick
+						</a>
+					</Button>
 				</section>
 			</main>
 
 			<Footer />
 		</div>
 	);
-}
+};
 
 export default HomePage;

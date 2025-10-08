@@ -10,7 +10,6 @@ export function Navbar() {
 	const [isOpen, setIsOpen] = useState(false);
 	const [isLive, setIsLive] = useState(false);
 	const [viewerCount, setViewerCount] = useState<number | null>(null);
-
 	const { user, logout } = useAuthStore();
 
 	useEffect(() => {
@@ -20,7 +19,7 @@ export function Navbar() {
 	useEffect(() => {
 		const fetchLiveStatus = async () => {
 			try {
-				const res = await fetch("https://kick.com/api/v2/channels/MisterTee");
+				const res = await fetch("https://kick.com/api/v2/channels/mmontilt");
 				const data = await res.json();
 
 				if (data.livestream) {
@@ -60,25 +59,24 @@ export function Navbar() {
 	];
 
 	return (
-		<nav className='sticky top-0 z-50 bg-[#FFF9E6] border-b-4 border-[#FFB800] shadow-lg backdrop-blur-md'>
+		<nav className='sticky top-0 z-50 bg-[#000101] border-b border-[#f9b91f] shadow-lg'>
 			<div className='container flex items-center justify-between px-6 py-4 mx-auto'>
 				{/* Logo */}
 				<Link to='/' className='flex items-center space-x-3 select-none'>
 					<img
-						src='https://files.kick.com/images/user/43408083/profile_image/conversion/6c613431-134b-4b8e-bac5-46b6d3531e7b-fullsize.webp'
-						alt='LikeThaCheese Logo'
-						className='w-10 h-10 rounded-full border-2 border-[#FFB800] shadow-sm object-cover bg-[#FFD700]'
+						src='https://i.ibb.co/MbXw5H0/e6ee1507-00f9-49c0-8d90-8ef4334b85aa-fullsize.webp'
+						alt='Logo'
+						className='w-10 h-10 rounded-full border-2 border-[#f9b91f] shadow-md object-cover'
 					/>
-					<span className='text-3xl font-extrabold italic tracking-wide text-[#FFB800] [text-shadow:2px_2px_4px_#FF6F00]'>
-						Like<span className='text-[#FF6F00]'>ThaCheese</span>
+					<span className='text-2xl font-extrabold italic tracking-wide text-[#f9b91f]'>
+						MM<span className='text-[#087ee9]'>OT</span>
 					</span>
 				</Link>
 
 				{/* Desktop Menu */}
 				{!isMobile && (
 					<div className='flex items-center space-x-8'>
-						{/* Menu Items */}
-						<ul className='flex space-x-6 font-bold text-[#FF6F00]'>
+						<ul className='flex space-x-6 font-semibold text-[#fefde0]'>
 							{menuItems.map((item) => (
 								<li key={item.path}>
 									<Link
@@ -86,8 +84,8 @@ export function Navbar() {
 										className={`flex items-center space-x-2 text-lg px-3 py-1 rounded-xl transition-all duration-300
                       ${
 												location.pathname === item.path
-													? "bg-gradient-to-br from-[#FFD700] to-[#FFB800] shadow-lg text-white"
-													: "hover:bg-gradient-to-br hover:from-[#FFD966] hover:to-[#FFCC33] hover:shadow-lg"
+													? "bg-[#f9b91f] text-[#000101] shadow-md"
+													: "hover:text-[#f9b91f] hover:scale-105"
 											}`}
 									>
 										{item.icon}
@@ -103,14 +101,14 @@ export function Navbar() {
 								<>
 									<Link
 										to='/profile'
-										className='flex items-center space-x-2 text-[#FF6F00] hover:text-[#FFB800] font-semibold'
+										className='flex items-center space-x-2 text-[#fefde0] hover:text-[#f9b91f]'
 									>
 										<User className='w-5 h-5' />
 										<span>{user.username}</span>
 									</Link>
 									<button
 										onClick={logout}
-										className='flex items-center space-x-2 px-4 py-1.5 rounded-xl bg-gradient-to-br from-[#FFD700] to-[#FFB800] shadow-lg hover:from-[#FFCC33] hover:to-[#FFB800] text-[#6f3504] font-semibold transition'
+										className='flex items-center space-x-2 px-4 py-1.5 rounded-xl bg-[#f9b91f] hover:bg-[#ff2b10] hover:text-[#fefde0] text-[#000101] font-semibold transition'
 									>
 										<LogOut className='w-5 h-5' />
 										Logout
@@ -120,14 +118,14 @@ export function Navbar() {
 								<>
 									<Link
 										to='/login'
-										className='flex items-center space-x-2 px-4 py-1.5 rounded-xl bg-gradient-to-br from-[#FFD700] to-[#FFB800] shadow-lg hover:from-[#FFCC33] hover:to-[#FFB800] text-[#6f3504] font-semibold transition'
+										className='flex items-center space-x-2 px-4 py-1.5 rounded-xl bg-[#087ee9] hover:bg-[#f9b91f] text-[#fefde0] font-semibold transition'
 									>
 										<LogIn className='w-5 h-5' />
 										Login
 									</Link>
 									<Link
 										to='/signup'
-										className='text-[#FF6F00] font-semibold hover:text-[#FFB800] transition'
+										className='text-[#fefde0] font-semibold hover:text-[#f9b91f] transition'
 									>
 										Sign Up
 									</Link>
@@ -142,10 +140,9 @@ export function Navbar() {
 					className={`ml-6 px-4 py-1 rounded-full text-sm font-bold select-none
             ${
 							isLive
-								? "bg-red-500 text-white shadow-lg animate-pulse"
-								: "bg-[#FFD966] text-[#6f3504]"
-						} `}
-					title={isLive ? "Currently Live" : "Offline"}
+								? "bg-[#ff2b10] text-[#fefde0] shadow-md animate-pulse"
+								: "bg-[#f9b91f]/20 text-[#f9b91f]"
+						}`}
 				>
 					{isLive ? (
 						<>
@@ -159,7 +156,7 @@ export function Navbar() {
 					)}
 				</div>
 
-				{/* Mobile Hamburger */}
+				{/* Mobile Menu Button */}
 				{isMobile && (
 					<button
 						onClick={() => setIsOpen(!isOpen)}
@@ -168,17 +165,17 @@ export function Navbar() {
 						className='relative z-50 w-8 h-8 flex flex-col justify-center items-center gap-1.5 focus:outline-none'
 					>
 						<span
-							className={`block w-8 h-1 bg-[#FF6F00] rounded transition-transform duration-300 ${
+							className={`block w-8 h-1 bg-[#f9b91f] rounded transition-transform duration-300 ${
 								isOpen ? "rotate-45 translate-y-2" : ""
 							}`}
 						/>
 						<span
-							className={`block w-8 h-1 bg-[#FF6F00] rounded transition-opacity duration-300 ${
+							className={`block w-8 h-1 bg-[#f9b91f] rounded transition-opacity duration-300 ${
 								isOpen ? "opacity-0" : "opacity-100"
 							}`}
 						/>
 						<span
-							className={`block w-8 h-1 bg-[#FF6F00] rounded transition-transform duration-300 ${
+							className={`block w-8 h-1 bg-[#f9b91f] rounded transition-transform duration-300 ${
 								isOpen ? "-rotate-45 -translate-y-2" : ""
 							}`}
 						/>
@@ -186,10 +183,10 @@ export function Navbar() {
 				)}
 			</div>
 
-			{/* Mobile Dropdown Menu */}
+			{/* Mobile Menu */}
 			{isMobile && (
 				<div
-					className={`fixed inset-0 bg-[#FFB800]/70 backdrop-blur-sm z-40 transition-opacity duration-300 ${
+					className={`fixed inset-0 bg-[#000101]/80 backdrop-blur-sm z-40 transition-opacity duration-300 ${
 						isOpen
 							? "opacity-100 pointer-events-auto"
 							: "opacity-0 pointer-events-none"
@@ -197,21 +194,21 @@ export function Navbar() {
 					onClick={() => setIsOpen(false)}
 				>
 					<div
-						className={`absolute top-0 right-0 w-64 bg-[#FFF9E6] h-full shadow-lg py-6 px-6 flex flex-col space-y-6 transform transition-transform duration-300 ${
+						className={`absolute top-0 right-0 w-64 bg-[#000101] h-full shadow-lg py-6 px-6 flex flex-col space-y-6 transform transition-transform duration-300 ${
 							isOpen ? "translate-x-0" : "translate-x-full"
 						}`}
 						onClick={(e) => e.stopPropagation()}
 					>
-						<ul className='flex flex-col space-y-4 font-bold text-[#FF6F00]'>
+						<ul className='flex flex-col space-y-4 font-semibold text-[#fefde0]'>
 							{menuItems.map((item) => (
 								<li key={item.path}>
 									<Link
 										to={item.path}
 										onClick={() => setIsOpen(false)}
-										className={`flex items-center space-x-3 text-lg px-2 py-2 rounded-xl hover:bg-gradient-to-br hover:from-[#FFD966] hover:to-[#FFCC33] hover:shadow-lg transition-colors ${
+										className={`flex items-center space-x-3 text-lg px-2 py-2 rounded-xl transition-colors ${
 											location.pathname === item.path
-												? "bg-gradient-to-br from-[#FFD700] to-[#FFB800] shadow-lg text-white"
-												: ""
+												? "bg-[#f9b91f] text-[#000101]"
+												: "hover:text-[#f9b91f]"
 										}`}
 									>
 										{item.icon}
@@ -227,7 +224,7 @@ export function Navbar() {
 									<Link
 										to='/profile'
 										onClick={() => setIsOpen(false)}
-										className='flex items-center space-x-3 text-[#FF6F00] text-lg font-semibold hover:text-[#FFB800] transition'
+										className='flex items-center space-x-3 text-[#fefde0] hover:text-[#f9b91f]'
 									>
 										<User className='w-6 h-6' />
 										<span>{user.username}</span>
@@ -237,7 +234,7 @@ export function Navbar() {
 											logout();
 											setIsOpen(false);
 										}}
-										className='w-full bg-gradient-to-br from-[#FFD700] to-[#FFB800] shadow-lg hover:from-[#FFCC33] hover:to-[#FFB800] text-[#6f3504] py-2 rounded-xl font-semibold transition'
+										className='w-full bg-[#f9b91f] hover:bg-[#ff2b10] text-[#000101] py-2 rounded-xl font-semibold transition'
 									>
 										<LogOut className='inline w-5 h-5 mr-2' />
 										Logout
@@ -248,7 +245,7 @@ export function Navbar() {
 									<Link
 										to='/login'
 										onClick={() => setIsOpen(false)}
-										className='flex items-center space-x-3 bg-gradient-to-br from-[#FFD700] to-[#FFB800] shadow-lg hover:from-[#FFCC33] hover:to-[#FFB800] text-[#6f3504] py-2 px-4 rounded-xl font-semibold transition'
+										className='flex items-center space-x-3 bg-[#087ee9] hover:bg-[#f9b91f] text-[#fefde0] py-2 px-4 rounded-xl font-semibold transition'
 									>
 										<LogIn className='w-5 h-5' />
 										<span>Login</span>
@@ -256,7 +253,7 @@ export function Navbar() {
 									<Link
 										to='/signup'
 										onClick={() => setIsOpen(false)}
-										className='block text-center text-[#FF6F00] font-semibold hover:text-[#FFB800] transition'
+										className='block text-center text-[#fefde0] font-semibold hover:text-[#f9b91f] transition'
 									>
 										Sign Up
 									</Link>
