@@ -84,7 +84,7 @@ function SignupPage() {
 							</CardTitle>
 						</div>
 						<CardDescription className='text-center text-[#000000]'>
-							Enter your Kick and Rainbet usernames to register and join the
+							Enter your Kick and yeet usernames to register and join the
 							community
 						</CardDescription>
 					</CardHeader>
@@ -109,7 +109,7 @@ function SignupPage() {
 							{/* Rainbet Username */}
 							<div className='space-y-2'>
 								<Label htmlFor='rainbetUsername' className='text-[#000000]'>
-									Rainbet Username
+									Yeet Username
 								</Label>
 								<Input
 									id='rainbetUsername'

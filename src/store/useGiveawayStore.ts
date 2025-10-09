@@ -62,7 +62,7 @@ export const useGiveawayStore = create<GiveawayState>((set, get) => ({
 		} catch {
 			toast({
 				title: "Error",
-				description: "You Should Wager to enter GW",
+				description: "Failed to join giveaway",
 				variant: "destructive",
 			});
 		}

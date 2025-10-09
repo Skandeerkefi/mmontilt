@@ -12,12 +12,12 @@ export function Footer() {
 				<div className='grid grid-cols-1 gap-8 md:grid-cols-3'>
 					{/* About */}
 					<div>
-						<h3 className='mb-3 text-lg font-bold text-white'>MMONTILT1</h3>
+						<h3 className='mb-3 text-lg font-bold text-white'>TILT1</h3>
 						<p className='text-sm text-white/80'>
 							Join MMONTILT&apos;s community for exciting gambling streams,
 							giveaways, and more. Use affiliate code{" "}
-							<span className='font-semibold text-[#E10600]'>MMONTILT1</span> on
-							Rainbet.
+							<span className='font-semibold text-[#E10600]'>TILT1</span> on
+							YEET.
 						</p>
 					</div>
 

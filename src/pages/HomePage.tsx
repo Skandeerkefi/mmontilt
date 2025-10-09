@@ -4,11 +4,10 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { LeaderboardTable } from "@/components/LeaderboardTable";
 import { Link } from "react-router-dom";
-import { Dices, Crown, Gift, Users, ArrowRight } from "lucide-react";
+import { Dices, Crown, Gift, Users } from "lucide-react";
 import { useLeaderboardStore } from "@/store/useLeaderboardStore";
 import GraphicalBackground from "@/components/GraphicalBackground";
 
-// Brand Colors
 const COLORS = {
 	dark: "#000101",
 	gold: "#f9b91f",
@@ -86,12 +85,12 @@ const HomePage = () => {
 							asChild
 						>
 							<a
-								href='https://rainbet.com/?r=MMontilt'
+								href='https://kick.com/MMontilt'
 								target='_blank'
 								rel='noreferrer'
 								className='px-10 py-4 rounded-xl'
 							>
-								Register Now
+								Watch Now
 							</a>
 						</Button>
 					</div>
@@ -108,64 +107,7 @@ const HomePage = () => {
 					</div>
 				</section>
 
-				{/* COUNTDOWN SECTION REDESIGN */}
-				<section className='relative flex flex-col items-center justify-between max-w-6xl gap-8 px-6 py-12 mx-auto lg:flex-row'>
-					{/* Left Side: Info Card */}
-					<div className='lg:w-1/2 p-8 bg-[#000101]/70 backdrop-blur-lg border border-[#087ee9]/40 rounded-3xl shadow-xl flex flex-col justify-center items-start'>
-						<h2 className='text-4xl md:text-5xl font-extrabold text-[#087ee9] mb-4 drop-shadow-md'>
-							Rainbet Exclusive Offer
-						</h2>
-						<p className='text-lg md:text-xl text-[#fefde0]/80 mb-6'>
-							Join the future of decentralized betting and claim{" "}
-							<span className='font-bold text-[#ff2b10]'>
-								exclusive rewards
-							</span>
-							! <br />
-							Use referral:{" "}
-							<span className='font-bold text-[##087ee9]'>MMONTILT1</span>
-						</p>
-						<Button
-							size='lg'
-							className='text-lg font-semibold transition-transform hover:scale-105 hover:shadow-lg'
-							style={{
-								background: "linear-gradient(90deg, #f9b91f, #087ee9)",
-								color: COLORS.dark,
-							}}
-							asChild
-						>
-							<a
-								href='https://rainbet.com/?r=MMontilt'
-								target='_blank'
-								rel='noreferrer'
-								className='px-10 py-4 rounded-xl'
-							>
-								Join Now
-							</a>
-						</Button>
-					</div>
-
-					{/* Right Side: Countdown & Promo Card */}
-					<div className='flex flex-col gap-4 lg:w-1/2'>
-						{/* Countdown Rectangle */}
-
-						{/* Promo Banner */}
-						<div className='w-full h-24 bg-[#111]/80 border border-[#087ee9]/50 rounded-2xl flex items-center justify-between px-4'>
-							<Button
-								size='sm'
-								style={{ backgroundColor: "#f9b91f", color: COLORS.dark }}
-								className='px-3 py-2 font-semibold rounded-lg'
-							>
-								Use Code: MMONTILT1
-							</Button>
-							<img
-								src='https://www.btcgosu.com/wp-content/uploads/2025/07/241-RAINBET.png' // replace with your image
-								alt='Promo Character'
-								className='object-cover h-16 w-22 rounded-xl'
-							/>
-						</div>
-					</div>
-				</section>
-				{/* COUNTDOWN SECTION REDESIGN */}
+				{/* YEET LEADERBOARD SECTION */}
 				<section className='relative flex flex-col items-center justify-between max-w-6xl gap-8 px-6 py-12 mx-auto lg:flex-row'>
 					{/* Left Side: Info Card */}
 					<div className='lg:w-1/2 p-8 bg-[#000101]/70 backdrop-blur-lg border border-[#087ee9]/40 rounded-3xl shadow-xl flex flex-col justify-center items-start'>
@@ -173,11 +115,11 @@ const HomePage = () => {
 							Yeet Leaderboard
 						</h2>
 						<p className='text-lg md:text-xl text-[#fefde0]/80 mb-6'>
-							Join the future of decentralized betting and claim{" "}
+							Compete for{" "}
 							<span className='font-bold text-[#ff2b10]'>
 								exclusive rewards
-							</span>
-							! <br />
+							</span>{" "}
+							every month! <br />
 							Use referral:{" "}
 							<span className='font-bold text-[#087ee9]'>TILT1</span>
 						</p>
@@ -201,9 +143,8 @@ const HomePage = () => {
 						</Button>
 					</div>
 
-					{/* Right Side: Countdown & Promo Card */}
+					{/* Right Side: Countdown */}
 					<div className='flex flex-col gap-4 lg:w-1/2'>
-						{/* Countdown Rectangle */}
 						<div className='relative w-full h-48 bg-[#000101]/70 border border-[#087ee9]/50 rounded-2xl shadow-xl flex items-center justify-center'>
 							{["Days", "Hours", "Minutes", "Seconds"].map((label, idx) => {
 								const timeParts = timeLeft.split(" : ");
@@ -224,8 +165,6 @@ const HomePage = () => {
 								);
 							})}
 						</div>
-
-						{/* Promo Banner for Yeet */}
 					</div>
 				</section>
 
@@ -252,7 +191,7 @@ const HomePage = () => {
 								icon: <Gift className='w-12 h-12 text-[#f9b91f]' />,
 								title: "Giveaways & Rewards",
 								description:
-									"Win prizes, bonuses, and more through weekly leaderboard events.",
+									"Win prizes, bonuses, and more through leaderboard events.",
 							},
 						].map(({ icon, title, description }) => (
 							<div
