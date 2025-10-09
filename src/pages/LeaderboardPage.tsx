@@ -1,12 +1,7 @@
 import { useState, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { LeaderboardTable } from "@/components/LeaderboardTable";
-import {
-	useLeaderboardStore,
-	LeaderboardPlayer,
-	LeaderboardPeriod,
-} from "@/store/useLeaderboardStore";
+import { useShockStore } from "@/store/useShockStore";
 import {
 	Crown,
 	Info,
@@ -25,65 +20,34 @@ import {
 } from "@/components/ui/tooltip";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import GraphicalBackground from "@/components/GraphicalBackground";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuthStore } from "@/store/useAuthStore";
 
 const COLORS = {
 	background: "#000101",
-	primary: "#087ee9", // main blue
-	accent: "#f9b91f", // gold
-	alert: "#ff2b10", // red
-	light: "#fefde0", // light text
+	primary: "#087ee9",
+	accent: "#f9b91f",
+	alert: "#ff2b10",
+	light: "#fefde0",
 };
 
 function LeaderboardPage() {
-	const { leaderboard, period, setPeriod, fetchLeaderboard, isLoading, error } =
-		useLeaderboardStore();
+	const { referrals, fetchReferrals, loading, error } = useShockStore();
 	const { user } = useAuthStore();
 
 	const [timeLeft, setTimeLeft] = useState<string>("");
-	const [pickedWinner, setPickedWinner] = useState<LeaderboardPlayer | null>(
-		null
-	);
-	const [dateRange, setDateRange] = useState<{ start: string; end: string }>({
-		start: "",
-		end: "",
-	});
+	
 
 	useEffect(() => {
-		fetchLeaderboard();
-	}, [period, fetchLeaderboard]);
+		fetchReferrals();
+	}, [fetchReferrals]);
 
+	// Countdown timer
 	useEffect(() => {
 		const now = new Date();
-
-		if (period === "monthly") {
-			const start = new Date(now.getFullYear(), now.getMonth(), 1);
-			const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-			setDateRange({
-				start: start.toISOString().split("T")[0],
-				end: end.toISOString().split("T")[0],
-			});
-		} else {
-			const baseStart = new Date("2025-08-17T00:00:00Z");
-			const baseEnd = new Date("2025-08-24T23:59:59Z");
-			while (now > baseEnd) {
-				baseStart.setDate(baseStart.getDate() + 7);
-				baseEnd.setDate(baseEnd.getDate() + 7);
-			}
-			setDateRange({
-				start: baseStart.toISOString().split("T")[0],
-				end: baseEnd.toISOString().split("T")[0],
-			});
-		}
-	}, [period]);
-
-	useEffect(() => {
-		if (!dateRange.end) return;
+		const end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 		const interval = setInterval(() => {
-			const end = new Date(dateRange.end + "T23:59:59");
 			const diff = end.getTime() - Date.now();
-			if (diff <= 0) return setTimeLeft("Leaderboard period has ended.");
+			if (diff <= 0) return setTimeLeft("This leaderboard period has ended.");
 			const d = Math.floor(diff / (1000 * 60 * 60 * 24));
 			const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
 			const m = Math.floor((diff / (1000 * 60)) % 60);
@@ -91,18 +55,14 @@ function LeaderboardPage() {
 			setTimeLeft(`${d}d ${h}h ${m}m ${s}s remaining`);
 		}, 1000);
 		return () => clearInterval(interval);
-	}, [dateRange]);
+	}, []);
 
-	const handlePickWinner = () => {
-		if (leaderboard.length === 0) return;
-		const randomIndex = Math.floor(Math.random() * leaderboard.length);
-		setPickedWinner(leaderboard[randomIndex]);
-	};
+	
 
 	return (
 		<div
 			className='relative flex flex-col min-h-screen'
-			style={{  color: COLORS.light }}
+			style={{ color: COLORS.light }}
 		>
 			<GraphicalBackground />
 			<Navbar />
@@ -116,7 +76,7 @@ function LeaderboardPage() {
 					>
 						<Crown className='w-7 h-7' />
 						<h1 className='text-3xl font-extrabold tracking-tight'>
-							Rainbet Leaderboard
+							Yeet Referrals Leaderboard
 						</h1>
 					</div>
 
@@ -138,39 +98,12 @@ function LeaderboardPage() {
 									color: COLORS.light,
 								}}
 							>
-								The leaderboard ranks players based on their total wager amount
-								using the{" "}
-								<span style={{ color: COLORS.accent }}>LIKETHACHEESE</span>{" "}
-								affiliate code on Rainbet.
+								This leaderboard shows top Yeet affiliate users ranked by total
+								<span style={{ color: COLORS.accent }}> volume wagered</span>.
 							</TooltipContent>
 						</Tooltip>
 					</TooltipProvider>
 				</div>
-
-				{/* Tabs */}
-				<Tabs
-					value={period}
-					onValueChange={(val) => setPeriod(val as LeaderboardPeriod)}
-					className='mb-8'
-				>
-					<TabsList
-						className='grid w-full grid-cols-2 p-1 shadow-md rounded-2xl'
-						style={{ backgroundColor: "#001426" }}
-					>
-						<TabsTrigger
-							value='monthly'
-							className='text-white data-[state=active]:bg-[#087ee9] data-[state=active]:text-white rounded-xl transition-colors'
-						>
-							Monthly
-						</TabsTrigger>
-						<TabsTrigger
-							value='weekly'
-							className='text-white data-[state=active]:bg-[#f9b91f] data-[state=active]:text-black rounded-xl transition-colors'
-						>
-							Weekly
-						</TabsTrigger>
-					</TabsList>
-				</Tabs>
 
 				{/* Error */}
 				{error && (
@@ -197,31 +130,32 @@ function LeaderboardPage() {
 					>
 						Top Players
 					</h2>
+
 					<div className='grid grid-cols-1 gap-8 md:grid-cols-3'>
-						{leaderboard.length > 0 ? (
+						{referrals.length >= 3 ? (
 							<>
 								<RewardCard
 									position='2nd Place'
-									reward={period === "monthly" ? "$120" : "$100"}
-									player={leaderboard[1]}
+									reward='$100'
+									player={referrals[1]}
 									icon={<Award className='text-[#087ee9] w-9 h-9' />}
 								/>
 								<RewardCard
 									position='1st Place'
-									reward={period === "monthly" ? "$300" : "$150"}
-									player={leaderboard[0]}
+									reward='$150'
+									player={referrals[0]}
 									icon={<Trophy className='w-10 h-10 text-[#f9b91f]' />}
 								/>
 								<RewardCard
 									position='3rd Place'
-									reward={period === "monthly" ? "$60" : "$50"}
-									player={leaderboard[2]}
+									reward='$50'
+									player={referrals[2]}
 									icon={<Medal className='w-8 h-8 text-[#ff2b10]' />}
 								/>
 							</>
 						) : (
 							<p className='col-span-3 italic text-center text-gray-400'>
-								No leaderboard data available
+								No referral data available
 							</p>
 						)}
 					</div>
@@ -234,14 +168,8 @@ function LeaderboardPage() {
 							className='inline-block px-8 py-2 text-2xl font-semibold text-center border-2 rounded-md'
 							style={{ borderColor: COLORS.primary, color: COLORS.primary }}
 						>
-							{period === "monthly" ? "Monthly" : "Weekly"} Leaderboard
+							Referral Leaderboard
 						</h2>
-						<p
-							className='mt-2 text-sm select-none'
-							style={{ color: COLORS.accent }}
-						>
-							Period: {dateRange.start} → {dateRange.end}
-						</p>
 						<p
 							className='mt-1 text-sm select-none'
 							style={{ color: COLORS.primary }}
@@ -250,7 +178,7 @@ function LeaderboardPage() {
 						</p>
 					</div>
 
-					{isLoading ? (
+					{loading ? (
 						<div className='flex items-center justify-center h-52'>
 							<Loader2
 								className='w-10 h-10 animate-spin'
@@ -258,46 +186,18 @@ function LeaderboardPage() {
 							/>
 						</div>
 					) : (
-						<LeaderboardTable period={period} data={leaderboard} />
+						<LeaderboardTableInline
+							data={referrals.map((r, i) => ({
+								rank: i + 1,
+								username: r.username,
+								wagerAmount: r.volume,
+								tier: r.tier,
+								tierImage: r.tierImage,
+							}))}
+						/>
 					)}
 
-					{/* Admin Winner Picker */}
-					{user?.role === "admin" &&
-						period === "weekly" &&
-						leaderboard.length > 0 && (
-							<div className='mt-8 text-center'>
-								<Button
-									onClick={handlePickWinner}
-									className='flex items-center gap-2 font-semibold'
-									style={{
-										backgroundColor: COLORS.primary,
-										color: COLORS.light,
-									}}
-								>
-									<Sparkles className='w-5 h-5' /> Pick Random Winner
-								</Button>
-
-								{pickedWinner && (
-									<div
-										className='p-4 mt-4 border shadow-md rounded-xl'
-										style={{
-											backgroundColor: "#001426",
-											borderColor: COLORS.accent,
-										}}
-									>
-										<p
-											className='text-lg font-bold'
-											style={{ color: COLORS.accent }}
-										>
-											🎉 Winner: {pickedWinner.username}
-										</p>
-										<p className='text-sm' style={{ color: COLORS.light }}>
-											Wager: ${pickedWinner.wager.toLocaleString()}
-										</p>
-									</div>
-								)}
-							</div>
-						)}
+					
 				</section>
 			</main>
 
@@ -306,10 +206,82 @@ function LeaderboardPage() {
 	);
 }
 
+// ---------------- LEADERBOARD TABLE INLINE ----------------
+interface InlineTableProps {
+	data: {
+		rank: number;
+		username: string;
+		wagerAmount: number;
+		tier: string;
+		tierImage: string;
+	}[];
+}
+
+function LeaderboardTableInline({ data }: InlineTableProps) {
+	if (!data.length)
+		return (
+			<p className='mt-6 italic text-center text-gray-400'>
+				No leaderboard data available.
+			</p>
+		);
+
+	return (
+		<div className='overflow-x-auto rounded-lg border border-[#087ee9]/40'>
+			<table className='w-full text-sm text-left border-collapse'>
+				<thead
+					className='text-xs tracking-wide uppercase'
+					style={{
+						backgroundColor: "#001426",
+						color: "#f9b91f",
+					}}
+				>
+					<tr>
+						<th className='px-4 py-3'>Rank</th>
+						<th className='px-4 py-3'>Username</th>
+						<th className='px-4 py-3'>Tier</th>
+						<th className='px-4 py-3 text-right'>Volume</th>
+					</tr>
+				</thead>
+				<tbody>
+					{data.map((p, i) => (
+						<tr
+							key={p.rank}
+							className={`transition-colors ${
+								i % 2 === 0 ? "bg-[#000814]" : "bg-[#001426]"
+							} hover:bg-[#012d5a]/60`}
+						>
+							<td className='px-4 py-3 font-semibold text-[#087ee9]'>
+								#{p.rank}
+							</td>
+							<td className='px-4 py-3 font-medium'>{p.username}</td>
+							<td className='flex items-center gap-2 px-4 py-3'>
+								<img src={p.tierImage} alt={p.tier} className='w-5 h-5' />
+								<span>{p.tier}</span>
+							</td>
+							<td
+								className='px-4 py-3 font-semibold text-right'
+								style={{ color: "#f9b91f" }}
+							>
+								${p.wagerAmount?.toLocaleString() ?? 0}
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	);
+}
+
+// ---------------- REWARD CARD ----------------
 interface RewardCardProps {
 	position: string;
 	reward: string;
-	player?: LeaderboardPlayer;
+	player?: {
+		username: string;
+		volume: number;
+		tier: string;
+		tierImage: string;
+	};
 	icon?: React.ReactNode;
 }
 
@@ -338,24 +310,14 @@ function RewardCard({ position, reward, player, icon }: RewardCardProps) {
 							{player.username}
 						</p>
 						<p className='text-lg font-medium' style={{ color: "#fefde0" }}>
-							$ {player.wager.toLocaleString()}
+							$ {player.volume.toLocaleString()}
 						</p>
-						<a
-							href='https://discord.gg/s7hgvGGaV4'
-							target='_blank'
-							rel='noreferrer'
-							className='w-full mt-6'
-						>
-							<Button
-								className='w-full font-semibold'
-								style={{
-									backgroundColor: "#087ee9",
-									color: "#fefde0",
-								}}
-							>
-								Claim Prize
-							</Button>
-						</a>
+						<img
+							src={player.tierImage}
+							alt={player.tier}
+							className='w-8 h-8 mt-2'
+						/>
+						<p className='mt-1 text-sm'>{player.tier}</p>
 					</>
 				) : (
 					<p className='text-lg font-medium'>{reward}</p>

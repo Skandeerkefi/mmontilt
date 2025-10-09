@@ -44,7 +44,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 	login: async (kickUsername, password) => {
 		try {
 			const res = await fetch(
-				"https://likethacheesedata-production.up.railway.app/api/auth/login",
+				"https://mmontiltdata-production.up.railway.app/api/auth/login",
 				// "https://pnpplxprssdata.onrender.com/api/auth/login",
 				{
 					method: "POST",
@@ -81,7 +81,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 		try {
 			const res = await fetch(
 				// "https://pnpplxprssdata.onrender.com/api/auth/register",
-				"https://likethacheesedata-production.up.railway.app/api/auth/register",
+				"https://mmontiltdata-production.up.railway.app/api/auth/register",
 				{
 					method: "POST",
 					headers: { "Content-Type": "application/json" },

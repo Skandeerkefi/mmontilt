@@ -57,7 +57,7 @@ export function Footer() {
 						<h3 className='mb-3 text-lg font-bold text-white'>Connect</h3>
 						<div className='flex gap-3'>
 							<a
-								href='https://kick.com/MMONTILT1'
+								href='https://kick.com/mmontilt'
 								target='_blank'
 								rel='noreferrer'
 								className='flex items-center justify-center transition-colors bg-[#111] rounded-full w-9 h-9 hover:bg-[#E10600] text-white'
@@ -65,7 +65,7 @@ export function Footer() {
 								<FaKickstarterK className='w-5 h-5' />
 							</a>
 							<a
-								href='https://x.com/Mister7ee'
+								href='https://x.com/MMOnTilt_'
 								target='_blank'
 								rel='noreferrer'
 								className='flex items-center justify-center transition-colors bg-[#111] rounded-full w-9 h-9 hover:bg-[#E10600] text-white'
@@ -73,7 +73,7 @@ export function Footer() {
 								<FaXTwitter className='w-5 h-5' />
 							</a>
 							<a
-								href='https://discord.gg/s7hgvGGaV4'
+								href='https://discord.gg/fm7HVnGJvJ'
 								target='_blank'
 								rel='noreferrer'
 								className='flex items-center justify-center transition-colors bg-[#111] rounded-full w-9 h-9 hover:bg-[#E10600] text-white'
@@ -82,7 +82,7 @@ export function Footer() {
 							</a>
 
 							<a
-								href='https://www.instagram.com/MMONTILT1'
+								href='https://www.instagram.com/mmontilt?igsh=MWNtbzJyNzIyNXl5dA%3D%3D&utm_source=qr'
 								target='_blank'
 								rel='noreferrer'
 								className='flex items-center justify-center transition-colors bg-[#111] rounded-full w-9 h-9 hover:bg-[#E10600] text-white'

@@ -9,18 +9,19 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Crown } from "lucide-react";
 
-type LeaderboardPeriod = "monthly" | "weekly";
-
-interface LeaderboardPlayer {
-	rank: number;
+// Same structure as your Zustand store
+interface ShockReferral {
 	username: string;
-	wager: number;
-	isFeatured?: boolean;
+	volume: number;
+	tier: string;
+	tierImage: string;
 }
+
+type LeaderboardPeriod = "monthly" | "weekly";
 
 interface LeaderboardTableProps {
 	period: LeaderboardPeriod;
-	data: LeaderboardPlayer[] | undefined;
+	data?: ShockReferral[];
 }
 
 // Updated prizes
@@ -40,13 +41,13 @@ const PRIZES: Record<LeaderboardPeriod, Record<number, string | number>> = {
 	weekly: { 1: "W. W. W." },
 };
 
-// New Color Palette
+// Color Palette
 const COLORS = {
 	background: "#000101",
-	primary: "#087ee9", // main accent (blue)
-	accent: "#f9b91f", // gold
-	alert: "#ff2b10", // red highlight
-	light: "#fefde0", // soft light for text
+	primary: "#087ee9",
+	accent: "#f9b91f",
+	alert: "#ff2b10",
+	light: "#fefde0",
 };
 
 export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
@@ -90,7 +91,7 @@ export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
 								className='py-3 pr-6 font-semibold tracking-wide text-right'
 								style={{ color: COLORS.primary }}
 							>
-								Wager
+								Volume
 							</TableHead>
 							<TableHead
 								className='py-3 pr-6 font-semibold tracking-wide text-right'
@@ -102,21 +103,24 @@ export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
 					</TableHeader>
 
 					<TableBody>
-						{(period === "monthly" ? data.slice(0, 10) : data).map((player) => {
-							const prize = PRIZES[period]?.[player.rank] ?? null;
-							const isTop3 = player.rank <= 3;
+						{data.slice(0, 10).map((player, i) => {
+							const rank = i + 1;
+							const prize = PRIZES[period]?.[rank] ?? null;
+							const isTop3 = rank <= 3;
+
+							// 🛠 Safe handling for volume
+							const volume = Number(player.volume);
+							const displayVolume = isNaN(volume)
+								? "$0.00"
+								: `$${volume.toFixed(2)}`;
 
 							return (
 								<TableRow
-									key={player.username}
+									key={`${player.username}-${i}`}
 									className='border-b cursor-default transition-colors duration-200 hover:bg-[#087ee910]'
-									style={{
-										borderColor: `${COLORS.primary}33`,
-										backgroundColor: player.isFeatured
-											? `${COLORS.primary}22`
-											: undefined,
-									}}
+									style={{ borderColor: `${COLORS.primary}33` }}
 								>
+									{/* Rank */}
 									<TableCell
 										className='py-3 pl-6 font-semibold text-center'
 										style={{ color: COLORS.accent }}
@@ -124,25 +128,31 @@ export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
 										{isTop3 ? (
 											<Crown
 												className={`inline-block h-5 w-5 ${
-													player.rank === 1
+													rank === 1
 														? "text-[#f9b91f]"
-														: player.rank === 2
+														: rank === 2
 														? "text-[#087ee9]"
 														: "text-[#ff2b10]"
 												}`}
-												aria-label={`Rank ${player.rank}`}
+												aria-label={`Rank ${rank}`}
 											/>
 										) : (
-											<span>{player.rank}</span>
+											<span>{rank}</span>
 										)}
 									</TableCell>
 
+									{/* Player */}
 									<TableCell
-										className='py-3 pl-6 font-medium whitespace-nowrap'
+										className='flex items-center gap-2 py-3 pl-6 font-medium whitespace-nowrap'
 										style={{ color: COLORS.light }}
 									>
+										<img
+											src={player.tierImage || "/default-tier.png"}
+											alt={player.tier || "Tier"}
+											className='w-5 h-5 rounded-full'
+										/>
 										{player.username}
-										{player.isFeatured && (
+										{player.tier && (
 											<Badge
 												variant='outline'
 												className='ml-2 select-none'
@@ -151,18 +161,20 @@ export function LeaderboardTable({ period, data }: LeaderboardTableProps) {
 													borderColor: COLORS.primary,
 												}}
 											>
-												Streamer
+												{player.tier}
 											</Badge>
 										)}
 									</TableCell>
 
+									{/* Volume */}
 									<TableCell
 										className='py-3 pr-6 font-mono font-semibold text-right whitespace-nowrap'
 										style={{ color: COLORS.primary }}
 									>
-										${player.wager.toFixed(2)}
+										{displayVolume}
 									</TableCell>
 
+									{/* Prize */}
 									<TableCell
 										className='py-3 pr-6 font-semibold text-right whitespace-nowrap'
 										style={{
